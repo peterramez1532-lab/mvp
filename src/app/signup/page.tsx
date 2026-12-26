@@ -1,0 +1,12 @@
+ "use client";
+import Link from "next/link";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { Navbar } from "@/components/navbar";
+import { createClient } from "@/lib/supabase/client";
+
+export default function SignupPage() {
+  const [name,setName]=useState(""); const [email,setEmail]=useState(""); const [password,setPassword]=useState(""); const [message,setMessage]=useState(""); const [error,setError]=useState(""); const [busy,setBusy]=useState(false); const router=useRouter();
+  async function submit(e:React.FormEvent){e.preventDefault();setBusy(true);setError("");setMessage("");try{const supabase=createClient();const {data,error}=await supabase.auth.signUp({email,password,options:{data:{full_name:name}}});if(error)throw error;if(data.session){router.push("/dashboard");router.refresh();}else{setMessage("تم إنشاء الحساب. راجع بريدك الإلكتروني لتأكيده، ثم سجّل الدخول.");}}catch(err){setError(err instanceof Error?err.message:"تعذر إنشاء الحساب.");}finally{setBusy(false);}}
+  return <><Navbar/><main className="container py-14 min-h-[70vh]"><form onSubmit={submit} className="card p-8 max-w-lg mx-auto"><div className="text-brand text-sm font-bold">انضم إلى K SPACE</div><h1 className="text-3xl font-extrabold mt-2">أنشئ حسابك</h1><p className="text-muted text-sm mt-2 mb-7">يمكنك الشراء وصناعة المحتوى من الحساب نفسه لاحقًا.</p><label className="label">الاسم</label><input required className="input mb-4" value={name} onChange={e=>setName(e.target.value)}/><label className="label">البريد الإلكتروني</label><input required type="email" className="input mb-4" value={email} onChange={e=>setEmail(e.target.value)}/><label className="label">كلمة المرور (8 أحرف على الأقل)</label><input required minLength={8} type="password" className="input mb-4" value={password} onChange={e=>setPassword(e.target.value)}/><p className="text-xs text-muted">سيتم إنشاء حساب مشتري، ويمكنك تفعيل وضع صانع المحتوى بأمان من لوحة التحكم بعد تسجيل الدخول.</p>{error&&<p className="text-red-600 text-sm mt-4">{error}</p>}{message&&<p className="text-green-700 text-sm mt-4">{message}</p>}<button disabled={busy} className="btn btn-primary w-full mt-6">{busy?"جارٍ إنشاء الحساب...":"إنشاء حساب"}</button><p className="text-sm text-center text-muted mt-5">لديك حساب؟ <Link href="/login" className="text-brand font-bold">سجّل الدخول</Link></p></form></main></>;
+}
