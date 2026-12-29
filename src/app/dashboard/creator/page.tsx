@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { createClient } from "@/lib/supabase/server";
+import { DeleteProductButton } from "@/components/delete-product-button";
 import { CreatorActivate } from "@/components/creator-activate";
 import {
   PackagePlus,
@@ -216,7 +217,7 @@ export default async function CreatorDashboardPage() {
                         )}
                     </div>
 
-                    <div className="flex gap-2">
+                    <div className="flex flex-wrap gap-2">
                       {(product.status === "draft" ||
                         product.status === "rejected") && (
                         <>
@@ -226,9 +227,12 @@ export default async function CreatorDashboardPage() {
                           >
                             تعديل
                           </Link>
+
                           <SubmitProductButton id={product.id} />
                         </>
                       )}
+
+                      <DeleteProductButton id={product.id} />
                     </div>
                   </article>
                 ))}
